@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="layout :: layout(~{::content})">
+<head>
+    <title>Студенты группы - Университет</title>
+</head>
+<body>
+    <div th:fragment="content">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>👨‍🎓 Студенты группы: <span th:text="${group.name}"></span></h1>
+            <a href="/web/groups" class="btn btn-secondary">← Назад к группам</a>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5>Информация о группе:</h5>
+                <p><strong>Кафедра:</strong> <span th:text="${group.department}"></span></p>
+                <p><strong>Курс:</strong> <span th:text="${group.courseNumber}"></span></p>
+                <p><strong>Количество студентов:</strong> <span th:text="${group.studentCount}"></span></p>
+            </div>
+        </div>
+
+        <!-- Таблица студентов группы -->
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Список студентов:</h5>
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>ФИО</th>
+                            <th>Логин</th>
+                            <th>Номер студента</th>
+                            <th>Кафедра</th>
+                            <th>Год поступления</th>
+                            <th>Статус</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="student : ${students}" th:class="${student.isActive} ? '' : 'table-secondary'">
+                            <td th:text="${student.id}"></td>
+                            <td th:text="${student.fullName}"></td>
+                            <td th:text="${student.username}"></td>
+                            <td th:text="${student.studentNumber}"></td>
+                            <td th:text="${student.department}"></td>
+                            <td th:text="${student.entryYear}"></td>
+                            <td>
+                                <span th:if="${student.isActive}" class="badge bg-success">Активен</span>
+                                <span th:unless="${student.isActive}" class="badge bg-danger">Неактивен</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${students.empty}">
+                            <td colspan="7" class="text-center text-muted">В этой группе пока нет студентов</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

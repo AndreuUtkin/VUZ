@@ -1,0 +1,142 @@
+syntax = "proto3";
+
+package com.vuz.university;
+
+option java_multiple_files = true;
+option java_package = "com.vuz.university.grpc";
+option java_outer_classname = "UniversityProto";
+
+service UniversityService {
+  // Студенты
+  rpc CreateStudent (StudentRequest) returns (StudentResponse);
+  rpc GetStudent (GetUserRequest) returns (StudentResponse);
+  rpc GetAllStudents (Empty) returns (StudentListResponse);
+  rpc GetStudentsByGroup (GroupNameRequest) returns (StudentListResponse);
+  rpc GetStudentsByDepartment (DepartmentRequest) returns (StudentListResponse);
+  
+  // Преподаватели
+  rpc CreateTeacher (TeacherRequest) returns (TeacherResponse);
+  rpc GetTeacher (GetUserRequest) returns (TeacherResponse);
+  rpc GetAllTeachers (Empty) returns (TeacherListResponse);
+  rpc GetTeachersByDepartment (DepartmentRequest) returns (TeacherListResponse);
+  
+  // Группы
+  rpc CreateGroup (GroupRequest) returns (GroupResponse);
+  rpc GetGroup (GroupNameRequest) returns (GroupResponse);
+  rpc GetAllGroups (Empty) returns (GroupListResponse);
+  rpc GetGroupsByDepartment (DepartmentRequest) returns (GroupListResponse);
+  
+  // Статистика
+  rpc GetUniversityStats (Empty) returns (UniversityStatsResponse);
+}
+
+// === Сообщения для студентов ===
+message StudentRequest {
+  string username = 1;
+  string password = 2;
+  string first_name = 3;
+  string last_name = 4;
+  optional string middle_name = 5;
+  string student_number = 6;
+  string department = 7;
+  string group_name = 8;
+  int32 entry_year = 9;
+}
+
+message StudentResponse {
+  int64 id = 1;
+  string username = 2;
+  string first_name = 3;
+  string last_name = 4;
+  optional string middle_name = 5;
+  string student_number = 6;
+  string department = 7;
+  string group_name = 8;
+  int32 entry_year = 9;
+  bool is_active = 10;
+  string full_name = 11;
+}
+
+message StudentListResponse {
+  repeated StudentResponse students = 1;
+  int32 count = 2;
+}
+
+// === Сообщения для преподавателей ===
+message TeacherRequest {
+  string username = 1;
+  string password = 2;
+  string first_name = 3;
+  string last_name = 4;
+  optional string middle_name = 5;
+  string employee_number = 6;
+  string department = 7;
+  optional string academic_degree = 8;
+  optional string position = 9;
+}
+
+message TeacherResponse {
+  int64 id = 1;
+  string username = 2;
+  string first_name = 3;
+  string last_name = 4;
+  optional string middle_name = 5;
+  string employee_number = 6;
+  string department = 7;
+  optional string academic_degree = 8;
+  optional string position = 9;
+  bool is_active = 10;
+  string full_name = 11;
+}
+
+message TeacherListResponse {
+  repeated TeacherResponse teachers = 1;
+  int32 count = 2;
+}
+
+// === Сообщения для групп ===
+message GroupRequest {
+  string name = 1;
+  string department = 2;
+  int32 course_number = 3;
+}
+
+message GroupResponse {
+  int64 id = 1;
+  string name = 2;
+  string department = 3;
+  int32 course_number = 4;
+  int32 student_count = 5;
+  bool is_active = 6;
+}
+
+message GroupListResponse {
+  repeated GroupResponse groups = 1;
+  int32 count = 2;
+}
+
+// === Запросы ===
+message GetUserRequest {
+  oneof identifier {
+    int64 id = 1;
+    string username = 2;
+    string number = 3; // student_number или employee_number
+  }
+}
+
+message GroupNameRequest {
+  string group_name = 1;
+}
+
+message DepartmentRequest {
+  string department = 1;
+}
+
+// === Статистика ===
+message UniversityStatsResponse {
+  int64 total_students = 1;
+  int64 total_teachers = 2;
+  int64 total_groups = 3;
+}
+
+message Empty {}

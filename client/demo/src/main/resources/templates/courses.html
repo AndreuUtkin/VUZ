@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Курсы - Department Client</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #f5f5f5; }
+        .header { background: #2c3e50; color: white; padding: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .container { max-width: 1200px; margin: 20px auto; padding: 0 20px; }
+        .card { background: white; border-radius: 10px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .btn { display: inline-block; padding: 10px 20px; background: #3498db; color: white; text-decoration: none; border-radius: 5px; margin: 5px; }
+        .btn:hover { background: #2980b9; }
+        .btn.secondary { background: #2ecc71; }
+        .btn.secondary:hover { background: #27ae60; }
+        .btn.warning { background: #e67e22; }
+        .btn.warning:hover { background: #d35400; }
+        .course-card { border-left: 4px solid #3498db; padding: 15px; margin: 10px 0; }
+        .course-header { display: flex; justify-content: space-between; align-items: flex-start; }
+        .course-title { font-size: 18px; font-weight: bold; margin-bottom: 5px; }
+        .course-meta { color: #7f8c8d; font-size: 14px; margin: 5px 0; }
+        .course-description { margin: 10px 0; color: #555; }
+        .error { color: #e74c3c; padding: 10px; background: #fdf2f2; border-radius: 5px; margin: 20px 0; }
+        .success { color: #27ae60; padding: 10px; background: #f2f9f2; border-radius: 5px; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Курсы</h1>
+        <div>
+            <a href="/dashboard" class="btn">Назад</a>
+            <a th:if="${role == 'TEACHER' or role == 'ADMIN'}" 
+               href="/courses/create" 
+               class="btn secondary">Создать курс</a>
+            <a href="/logout" class="btn warning">Выйти</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="card">
+            <h2>Все курсы</h2>
+            
+            <div th:if="${error}" class="error">
+                <span th:text="${error}"></span>
+            </div>
+            
+            <div th:if="${success}" class="success">
+                <span th:text="${success}"></span>
+            </div>
+            
+            <p th:if="${coursesCount != null}">
+                Всего курсов: <strong th:text="${coursesCount}"></strong>
+            </p>
+            
+            <div th:if="${courses != null and !courses.empty}">
+                <div th:each="course : ${courses}" class="course-card">
+                    <div class="course-header">
+                        <div>
+                            <div class="course-title" th:text="${course.name}"></div>
+                            <div class="course-meta">
+                                Группа: <strong th:text="${course.groupName}"></strong> | 
+                                Семестр: <strong th:text="${course.semester}"></strong> |
+                                <span th:if="${course.isActive}" style="color: #27ae60;">Активен</span>
+                                <span th:if="${!course.isActive}" style="color: #e74c3c;">Неактивен</span>
+                            </div>
+                        </div>
+                        <a th:href="'/courses/' + ${course.id}" class="btn" style="padding: 5px 10px; font-size: 12px;">
+                            Подробнее
+                        </a>
+                    </div>
+                    
+                    <div th:if="${course.description}" class="course-description">
+                        <strong>Описание:</strong>
+                        <p th:text="${course.description}"></p>
+                    </div>
+                </div>
+            </div>
+            
+            <div th:if="${courses == null or courses.empty}">
+                <div style="text-align: center; padding: 40px; color: #7f8c8d;">
+                    <h3>Курсы не найдены</h3>
+                    <p th:if="${role == 'TEACHER' or role == 'ADMIN'}">
+                        Вы можете создать первый курс!
+                    </p>
+                    <a th:if="${role == 'TEACHER' or role == 'ADMIN'}" 
+                       href="/courses/create" 
+                       class="btn secondary">Создать курс</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

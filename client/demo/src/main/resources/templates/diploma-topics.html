@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Темы дипломных работ - Department Client</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #f5f5f5; }
+        .header { background: #2c3e50; color: white; padding: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .container { max-width: 1200px; margin: 20px auto; padding: 0 20px; }
+        .card { background: white; border-radius: 10px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .btn { display: inline-block; padding: 10px 20px; background: #3498db; color: white; text-decoration: none; border-radius: 5px; margin: 5px; border: none; cursor: pointer; }
+        .btn:hover { background: #2980b9; }
+        .btn.secondary { background: #2ecc71; }
+        .btn.secondary:hover { background: #27ae60; }
+        .btn.warning { background: #e67e22; }
+        .btn.warning:hover { background: #d35400; }
+        .btn.disabled { background: #95a5a6; cursor: not-allowed; }
+        .topic-card { border-left: 4px solid #3498db; padding: 15px; margin: 10px 0; }
+        .topic-header { display: flex; justify-content: space-between; align-items: flex-start; }
+        .topic-title { font-size: 18px; font-weight: bold; margin-bottom: 10px; }
+        .topic-status { padding: 3px 8px; border-radius: 10px; font-size: 12px; color: white; }
+        .status-proposed { background: #f39c12; }
+        .status-review { background: #3498db; }
+        .status-approved { background: #2ecc71; }
+        .status-rejected { background: #e74c3c; }
+        .status-progress { background: #9b59b6; }
+        .status-completed { background: #1abc9c; }
+        .status-interested { background: #e67e22; }
+        .topic-meta { color: #7f8c8d; font-size: 14px; margin: 5px 0; }
+        .topic-actions { margin-top: 10px; }
+        .filter-form { margin-bottom: 20px; }
+        .filter-form input, .filter-form select { padding: 8px; margin: 5px; border: 1px solid #ddd; border-radius: 5px; }
+        .no-topics { text-align: center; padding: 40px; color: #7f8c8d; }
+        .loading { display: inline-block; width: 20px; height: 20px; border: 3px solid #f3f3f3; border-top: 3px solid #3498db; border-radius: 50%; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Темы дипломных работ</h1>
+        <div>
+            <a href="/dashboard" class="btn">Назад</a>
+            <a href="/logout" class="btn warning">Выйти</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="card">
+            <h2>Все темы дипломных работ</h2>
+            
+            <!-- Отладочная информация -->
+            <div style="background: #f0f0f0; padding: 10px; margin-bottom: 20px; border-radius: 5px;">
+                <p><strong>Отладка:</strong></p>
+                <p>Пользователь: <span th:text="${username} ?: 'Нет'"></span></p>
+                <p>Роль: <span th:text="${role} ?: 'Нет'"></span></p>
+                <p>Темы: <span th:text="${topics != null ? topics.size() : 'null'}"></span></p>
+            </div>
+            
+            <div class="filter-form">
+                <form method="get" action="/diploma-topics">
+                    <input type="text" name="search" placeholder="Поиск по названию" th:value="${search}">
+                    <select name="status">
+                        <option value="">Все статусы</option>
+                        <option value="PROPOSED">Предложена</option>
+                        <option value="UNDER_REVIEW">На рассмотрении</option>
+                        <option value="APPROVED">Одобрена</option>
+                        <option value="REJECTED">Отклонена</option>
+                        <option value="IN_PROGRESS">В работе</option>
+                        <option value="COMPLETED">Завершена</option>
+                    </select>
+                    <button type="submit" class="btn">Фильтровать</button>
+                    <a href="/diploma-topics" class="btn secondary">Сбросить</a>
+                </form>
+            </div>
+            
+            <div th:if="${role == 'STUDENT'}">
+                <a href="/diploma-topics/create" class="btn secondary">Предложить новую тему</a>
+                <a th:if="${username != null}" href="/diploma-topics/my-topics" class="btn">Мои темы</a>
+            </div>
+            
+            <div th:if="${error}" style="color: #e74c3c; padding: 10px; background: #fdf2f2; border-radius: 5px; margin: 20px 0;">
+                <span th:text="${error}"></span>
+            </div>
+            
+            <div th:if="${success}" style="color: #27ae60; padding: 10px; background: #f2f9f2; border-radius: 5px; margin: 20px 0;">
+                <span th:text="${success}"></span>
+            </div>
+            
+            <!-- Упрощенный вывод тем -->
+            <div th:if="${topics != null and !topics.empty}">
+                <div th:each="topic : ${topics}" class="topic-card">
+                    <div class="topic-header">
+                        <div class="topic-title">
+                            <span th:text="${topic.get('title') ?: 'Без названия'}"></span>
+                        </div>
+                        <div th:if="${topic.get('status')}">
+                            <span th:text="${topic.get('status')}" 
+                                  th:class="${'topic-status status-' + topic.get('status').toLowerCase()}"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="topic-meta">
+                        <strong>Студент:</strong> 
+                        <span th:text="${topic.get('studentFullName') ?: topic.get('studentUsername') ?: 'Не указан'}"></span>
+                    </div>
+                    
+                    <div class="topic-meta">
+                        <strong>Руководитель:</strong> 
+                        <span th:text="${topic.get('supervisorName') ?: 'Не выбран'}"></span>
+                    </div>
+                    
+                    <div th:if="${topic.get('description')}" style="margin: 10px 0; color: #555;">
+                        <strong>Описание:</strong><br>
+                        <span th:text="${topic.get('description')}"></span>
+                    </div>
+                    
+                    <div class="topic-actions">
+                        <a th:href="'/diploma-topics/' + ${topic.get('id')}" class="btn" style="padding: 5px 10px; font-size: 12px;">Подробнее</a>
+                        
+                        <!-- Простая кнопка без сложных условий -->
+                        <button type="button" 
+                                class="btn secondary" 
+                                style="padding: 5px 10px; font-size: 12px;"
+                                th:attr="data-topic-id=${topic.get('id')}"
+                                onclick="showInterest(this)">
+                            Проявить интерес
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div th:if="${topics == null or topics.empty}">
+                <div class="no-topics">
+                    <h3>Темы не найдены</h3>
+                    <p>В системе пока нет тем дипломных работ или произошла ошибка при загрузке.</p>
+                    <a href="/diploma-topics/create" class="btn secondary">Создать первую тему</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Простой JavaScript для тестирования
+        function showInterest(button) {
+            const topicId = button.getAttribute('data-topic-id');
+            
+            // Показываем сообщение
+            alert('Проявляем интерес к теме ID: ' + topicId);
+            
+            // Отправляем запрос
+            fetch('/diploma-topics/' + topicId + '/interest', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    alert('Интерес успешно проявлен!');
+                    button.disabled = true;
+                    button.textContent = 'Интерес проявлен';
+                    button.className = 'btn disabled';
+                } else {
+                    alert('Ошибка при проявлении интереса');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Ошибка сети');
+            });
+        }
+    </script>
+</body>
+</html>

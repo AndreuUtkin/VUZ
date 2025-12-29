@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Новая тема дипломной работы - Department Client</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #f5f5f5; }
+        .header { background: #2c3e50; color: white; padding: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .container { max-width: 800px; margin: 20px auto; padding: 0 20px; }
+        .card { background: white; border-radius: 10px; padding: 30px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .btn { display: inline-block; padding: 10px 20px; background: #3498db; color: white; text-decoration: none; border-radius: 5px; margin: 5px; border: none; cursor: pointer; }
+        .btn:hover { background: #2980b9; }
+        .btn.secondary { background: #2ecc71; }
+        .btn.secondary:hover { background: #27ae60; }
+        .btn.warning { background: #e67e22; }
+        .btn.warning:hover { background: #d35400; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #555; }
+        input, textarea, select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; }
+        textarea { min-height: 100px; resize: vertical; }
+        .error { color: #e74c3c; font-size: 14px; margin-top: 5px; }
+        .form-actions { margin-top: 30px; text-align: center; }
+        .course-selector { margin-top: 10px; }
+        .course-checkbox { margin: 5px 0; }
+        .teacher-info { background: #ecf0f1; padding: 15px; border-radius: 5px; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Новая тема дипломной работы</h1>
+        <div>
+            <a href="/diploma-topics" class="btn">Назад</a>
+            <a href="/dashboard" class="btn secondary">Главная</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="card">
+            <form action="/diploma-topics/create" method="post">
+                
+                <div th:if="${teacher != null}" class="teacher-info">
+                    <h3>Выбранный научный руководитель</h3>
+                    <p><strong>Преподаватель:</strong> <span th:text="${teacher.fullName}"></span></p>
+                    <p><strong>Кафедра:</strong> <span th:text="${teacher.department}"></span></p>
+                    <p><strong>Email:</strong> 
+                        <span th:if="${teacher.email != null}" th:text="${teacher.email}"></span>
+                        <span th:if="${teacher.email == null}">Не указан</span>
+                    </p>
+                    <input type="hidden" name="selectedTeacherId" th:value="${teacher.id}">
+                </div>
+                
+                <div class="form-group">
+                    <label for="title">Название темы *</label>
+                    <input type="text" id="title" name="title" required 
+                           placeholder="Например: Разработка системы управления учебным процессом">
+                    <div class="error" th:if="${fieldErrors?.title}">[[${fieldErrors.title}]]</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Описание темы</label>
+                    <textarea id="description" name="description" 
+                              placeholder="Подробное описание темы, цели и задачи работы..."></textarea>
+                    <div class="error" th:if="${fieldErrors?.description}">[[${fieldErrors.description}]]</div>
+                </div>
+                
+                <div th:if="${courses != null and !courses.empty}" class="form-group">
+                    <label>Связанные курсы (необязательно)</label>
+                    <div class="course-selector">
+                        <div th:each="course : ${courses}" class="course-checkbox">
+                            <label>
+                                <input type="checkbox" name="courseIds" th:value="${course.id}">
+                                [[${course.name}]] (Группа: [[${course.groupName}]], Семестр: [[${course.semester}]])
+                            </label>
+                        </div>
+                    </div>
+                    <div class="error" th:if="${fieldErrors?.courseIds}">[[${fieldErrors.courseIds}]]</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="studentFullName">Ваше ФИО *</label>
+                    <input type="text" id="studentFullName" name="studentFullName" required 
+                           th:value="${currentFullName != null ? currentFullName : ''}"
+                           placeholder="Иванов Иван Иванович">
+                    <div class="error" th:if="${fieldErrors?.studentFullName}">[[${fieldErrors.studentFullName}]]</div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn secondary">Создать тему</button>
+                    <a href="/diploma-topics" class="btn warning">Отмена</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

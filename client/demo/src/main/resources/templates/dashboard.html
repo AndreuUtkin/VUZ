@@ -1,0 +1,28 @@
+<!-- В разделе навигации добавим -->
+<div class="section">
+    <h2>Мой профиль</h2>
+    <div class="card">
+        <p><strong>Пользователь:</strong> <span th:text="${username}"></span></p>
+        <p><strong>Роль:</strong> <span th:text="${role}"></span></p>
+        <p><strong>Полное имя:</strong> <span th:text="${fullName}"></span></p>
+        <a href="/profile" class="btn">Редактировать профиль</a>
+        <a href="/change-password" class="btn secondary">Сменить пароль</a>
+    </div>
+</div>
+
+<div class="section">
+    <h2>Быстрый доступ</h2>
+    <div class="card">
+        <a href="/courses" class="btn">Курсы</a>
+        <a href="/diploma-topics" class="btn secondary">Дипломные темы</a>
+        <a href="/teachers" class="btn">Преподаватели</a>
+        <a href="/university/stats" class="btn secondary">Статистика университета</a>
+    </div>
+</div>
+
+<!-- Добавим секцию уведомлений -->
+<div th:if="${warning}" class="section">
+    <div style="background: #f39c12; color: white; padding: 15px; border-radius: 5px;">
+        <strong>Внимание!</strong> <span th:text="${warning}"></span>
+    </div>
+</div>
